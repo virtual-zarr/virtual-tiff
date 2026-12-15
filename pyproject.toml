@@ -17,6 +17,9 @@ keywords = ["Python", "compressed", "ndimensional-arrays", "zarr", "tiff", "COG"
 authors = [
   { name = "Max Jones", email = "14077947+maxrjones@users.noreply.github.com" },
 ]
+maintainers = [
+    {name = "Tom Nicholas", email = "tom@earthmover.io"},
+]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python",
