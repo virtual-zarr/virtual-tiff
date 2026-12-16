@@ -7878,8 +7878,8 @@ packages:
   requires_python: '>=3.9'
 - pypi: ./
   name: virtual-tiff
-  version: 0.4.1.dev3+g429a328e3.d20260429
-  sha256: 364f2589c827d1f0b342de488a3f8d0f91b327c0e9ec74e4557d75a04c921ef7
+  version: 0.5.1.dev2+g24c007a51
+  sha256: d242b80ee5ed2d0a127328711ca5c85f04b951c70c0b136546c77fa9392aaeb7
   requires_dist:
   - async-tiff>=0.5.0
   - imagecodecs
