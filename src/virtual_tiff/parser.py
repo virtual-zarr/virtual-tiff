@@ -21,7 +21,12 @@ from zarr.core.sync import sync
 from zarr.dtype import parse_data_type
 
 from virtual_tiff.codecs import ChunkyCodec, HorizontalDeltaCodec
-from virtual_tiff.constants import COMPRESSORS, GEO_KEYS, SAMPLE_DTYPES
+from virtual_tiff.constants import (
+    BYTE_COMPRESSORS,
+    COMPRESSORS,
+    GEO_KEYS,
+    SAMPLE_DTYPES,
+)
 from virtual_tiff.imagecodecs import FloatPredCodec, ZstdCodec
 from virtual_tiff.utils import (
     check_no_partial_strips,
@@ -235,6 +240,19 @@ def _get_dtype(
         ) from e
 
 
+def _check_samples_not_packed(ifd: ImageFileDirectory) -> None:
+    """Raise if samples are stored as a bit stream that Zarr can't decode.
+
+    Samples that don't fill whole bytes are packed without padding. Image codecs
+    unpack them while decoding, byte-oriented ones such as DEFLATE and LZW don't.
+    """
+    bits = int(ifd.bits_per_sample[0])
+    if bits not in (8, 16, 32, 64) and int(ifd.compression) in BYTE_COMPRESSORS:
+        raise NotImplementedError(
+            f"TIFFs with {bits} bits per sample are not yet supported, because the samples are packed into a bit stream."
+        )
+
+
 def _get_chunks_from_tiles(
     ifd: ImageFileDirectory,
 ) -> tuple[tuple[int, ...], list[int], list[int]]:
@@ -388,6 +406,7 @@ def _construct_manifest_array(
         raise NotImplementedError(
             f"{ifd.photometric_interpretation._name_} PhotometricInterpretation is not yet supported."
         )
+    _check_samples_not_packed(ifd)
     if ifd.samples_per_pixel > 1:
         shape, chunks = _add_dim_for_samples_per_pixel(
             ifd=ifd, shape=shape, chunks=chunks

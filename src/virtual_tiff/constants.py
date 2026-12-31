@@ -42,6 +42,10 @@ COMPRESSORS = {
     52546: JpegXLCodec,
 }
 
+# Compression tags whose codecs return the stored bytes as they are. They know
+# nothing about samples, so they leave packed samples packed.
+BYTE_COMPRESSORS = {1, 5, 8, 32773, 32946, 34925, 50000, 50013}
+
 # https://github.com/cgohlke/tifffile/blob/master/tifffile/tifffile.py#L7901-L7986
 # Map SampleFormat and BitsPerSample tags to numpy dtype
 SAMPLE_DTYPES = {

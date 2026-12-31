@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+import rasterio
 import rioxarray
 import xarray as xr
 from obspec_utils.registry import ObjectStoreRegistry
@@ -149,3 +150,30 @@ def test_local_store_with_prefix():
     ms = parser(f"file://{filepath}", registry=registry)
     ds = ms.to_virtual_dataset()
     assert isinstance(ds, xr.Dataset)
+
+
+@pytest.mark.parametrize("compress", ["none", "deflate", "lzw", "packbits", "zstd"])
+@pytest.mark.parametrize("nbits", [1, 4, 12, 15, 24])
+def test_packed_samples_raise(tmp_path, nbits, compress):
+    """GDAL packs samples that don't fill whole bytes, which Zarr can't decode."""
+    filepath = tmp_path / "packed.tif"
+    dtype = "uint8" if nbits <= 8 else "uint16" if nbits <= 16 else "uint32"
+    data = np.random.default_rng(0).integers(0, 2**nbits, size=(64, 64), dtype=dtype)
+    with rasterio.open(
+        filepath,
+        "w",
+        driver="GTiff",
+        height=64,
+        width=64,
+        count=1,
+        dtype=dtype,
+        tiled=True,
+        blockxsize=64,
+        blockysize=64,
+        compress=compress,
+        nbits=nbits,
+    ) as dst:
+        dst.write(data, 1)
+    registry = ObjectStoreRegistry({"file://": LocalStore()})
+    with pytest.raises(NotImplementedError, match=f"{nbits} bits per sample"):
+        VirtualTIFF(ifd=0)(f"file://{filepath}", registry)
